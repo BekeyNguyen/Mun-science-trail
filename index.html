@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mun’s Science Trail</title>
+<meta name="claude:search" content="Web app khoa học song ngữ Anh - Việt cho học sinh lớp 4. Bản đồ đường uốn lượn 6 chặng, mỗi chặng 4 bài và 1 rương ôn tập, mèo đen Mun dẫn đường. Bài 1 về hệ sinh thái có thẻ kiến thức và câu đố.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#d9f4ff;--card:#fff;--ink:#23305e;--sub:#54608a;--road:#f4c95d;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#182247;--card:#2b3766;--ink:#fff;--sub:#c3cbee;--road:#a8863a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#182247;--card:#2b3766;--ink:#fff;--sub:#c3cbee;--road:#a8863a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:600 1.15rem/1.35 "Baloo 2",system-ui,sans-serif}
+.wrap{max-width:430px;margin:auto;padding:16px}
+h1,h2{font-weight:800;line-height:1.2;text-align:center}
+small{display:block;color:var(--sub);font-size:.88em}
+.banner{background:var(--c);color:#fff;border-radius:22px;padding:12px;margin-top:20px;font-size:1.35rem}
+.banner small{color:#fff}
+.trail{position:relative;height:600px}
+.trail>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;border:6px solid #fff;background:#9aa3bd;color:#fff;font:800 1.9rem "Baloo 2",system-ui,sans-serif;box-shadow:0 7px 0 rgba(0,0,0,.25);cursor:pointer}
+.node.open{background:var(--c)}
+.node.chest{border-radius:24px}
+.mun{position:absolute;width:90px;transform:translate(-50%,-50%);pointer-events:none}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.btn{display:block;width:100%;min-height:64px;margin-top:14px;padding:8px 14px;border:3px solid transparent;border-radius:20px;background:var(--card);color:var(--ink);font:800 1.2rem/1.25 "Baloo 2",system-ui,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn.go{background:#1f9d57;color:#fff}.btn.go small{color:#fff}
+.btn.yes{border-color:#1f9d57;background:#d4f7df;color:#14522f}
+.btn.no{border-color:#e0455a;background:#ffe0e4;color:#8a1f2e}
+.btn.yes small,.btn.no small{color:inherit}
+.panel{background:var(--card);border-radius:24px;padding:18px;margin-top:16px;text-align:center}
+.big{font-size:3.6rem;line-height:1.2}
+progress{width:100%;height:16px;accent-color:#1f9d57}
+#toast{position:fixed;left:16px;right:16px;bottom:0;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#23305e;color:#fff;border-radius:18px;padding:12px;text-align:center;z-index:5}
+[hidden]{display:none!important}
+.back{width:auto;min-height:52px;margin:0 0 20px}
+.art{display:block;width:100%;height:auto;border-radius:16px;margin:10px 0}
+.warn{background:#fff0b3;color:#5c3b00;border:4px solid #e08a00;border-radius:18px;padding:12px;margin-top:14px;font-weight:800}
+.warn small{color:inherit}
+.node-s{cursor:pointer}.node-s:focus-visible rect{stroke:#e8590c;stroke-width:4}
+.fac{display:flex;flex-direction:column;gap:12px;margin:10px 0}
+.fac section{flex:1;border:4px solid;border-radius:18px;padding:8px;color:#17214a}
+.fac .bio{background:#dcf5d6;border-color:#23863a}.fac .abio{background:#dbeeff;border-color:#1b6fc2}
+.fac h3{line-height:1.2;margin-bottom:6px}.fac small{color:inherit}
+.fac section>div{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fac .abio>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fac figure{background:#fff;border-radius:12px;padding:6px 3px;font-size:.88rem;overflow-wrap:break-word}
+.fac figure svg{display:block;width:100%;height:76px;margin-bottom:6px}
+.key{font:800 1.05em "Baloo 2",system-ui,sans-serif;color:inherit;background:#ffe27a55;border:0;border-bottom:3px solid #e0a000;border-radius:6px;padding:2px 4px;cursor:pointer}
+.mean{margin-top:10px;border:2px dashed #e0a000;border-radius:14px;padding:8px}
+.wrap{padding:10px}.panel{padding:12px 10px}
+.say-text{line-height:1.8}.say-text small{line-height:1.45}
+.key{min-height:36px;margin:2px 0}
+#lesson .back{min-height:52px}
+@media (max-width:899px){#info.live{position:fixed;left:8px;right:8px;bottom:env(safe-area-inset-bottom,0px);margin:0 0 8px;background:var(--card);z-index:4;max-height:32vh;overflow:auto}
+ #lesson:has(#lake){padding-bottom:34vh}}
+@media (min-width:900px){
+ #lesson{max-width:1120px;padding:12px 20px}
+ .top{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center}
+ .top .back{margin:0}.top progress{grid-column:1/-1}
+ .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+ .side{position:sticky;top:12px}
+ .side .btn{min-height:56px;margin-top:10px}
+ .vis .art{max-height:calc(100vh - 230px);min-height:300px}
+ .vis #lake{height:80vh;min-height:560px;max-height:760px}
+ #lesson>.panel,#lesson>.btn{max-width:560px;margin-left:auto;margin-right:auto}}
+@media (min-width:1000px){.fac{flex-direction:row}}
+#count{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));background:#fff3b8;color:#4a3500;border-radius:99px;padding:6px 16px;font-weight:800;z-index:6}
+.fly{position:fixed;font-size:2rem;z-index:7;pointer-events:none}
+.got{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-size:.95rem;background:var(--card);color:var(--ink);border-radius:99px;padding:0 8px}
+.num{display:block;font-size:2rem}
+.rev{border-top:2px solid #8884;padding:10px 0}.ans{color:#14522f;background:#d4f7df;border-radius:12px;padding:6px}.ans small{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap" id="home">
+  <h1>Mun’s Science Trail<small>Đường khoa học của mèo Mun</small></h1>
+  <div id="map"></div>
+</div>
+<div class="wrap" id="lesson" hidden></div>
+<div id="toast" role="status" hidden></div>
+<template id="cat"><svg viewBox="0 0 120 100" width="100%" role="img" aria-label="Mèo đen Mun">
+<path d="M18 48L20 4l28 20q12-3 24 0L100 4l2 44q4 46-42 46T18 48z" fill="#1c1a24" stroke="#fff" stroke-width="3"/>
+<path d="M26 18l1 18 14-9zM94 18l-1 18-14-9zM55 66h10l-5 5z" fill="#ff8fab"/>
+<g fill="#ffe14d"><ellipse cx="42" cy="50" rx="11" ry="13"/><ellipse cx="78" cy="50" rx="11" ry="13"/></g>
+<g fill="#1c1a24"><ellipse cx="43" cy="52" rx="6" ry="9"/><ellipse cx="77" cy="52" rx="6" ry="9"/></g>
+<g fill="#fff"><circle cx="46" cy="47" r="3"/><circle cx="80" cy="47" r="3"/></g>
+<path d="M52 74q4 5 8-2q4 7 8 2M32 68L6 64M32 74L8 79M88 68l26-4M88 74l24 5" fill="none" stroke="#c9c6d8" stroke-width="2"/>
+</svg></template>
+<script>
+const $=id=>document.getElementById(id), cat=$('cat').innerHTML;
+const bi=(en,vi)=>`${en}<small lang="vi">${vi}</small>`;
+const stages=[
+ ["Living Things and Environment","Sinh vật và môi trường","#1f9d57"],
+ ["Microorganisms","Vi sinh vật","#8457e8"],
+ ["Earth’s Surface","Bề mặt Trái Đất","#1b82d6"],
+ ["Rocks and Minerals","Đá và khoáng vật","#a8603c"],
+ ["Electrical Energy","Điện năng","#d97706"],
+ ["Simple Machines","Máy cơ đơn giản","#d6406f"]];
+let best={},oldDone=false;
+try{best=JSON.parse(localStorage.getItem('mun4-best'))||{};oldDone=!!localStorage.getItem('mun4-l1')}catch(e){}
+let timer;
+function toast(t){$('toast').innerHTML=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2500)}
+
+function drawMap(){
+  const xs=[50,74,50,26,50];
+  $('map').innerHTML='';
+  stages.forEach(([en,vi,c],s)=>{
+    const sec=document.createElement('section');
+    sec.style.setProperty('--c',c);
+    const pts=xs.map((x,i)=>[x*3.6,60+i*120]);
+    const d=pts.reduce((p,[x,y],i)=>i?p+`C${pts[i-1][0]} ${y-60} ${x} ${y-60} ${x} ${y}`:`M${x} ${y}`,'');
+    sec.innerHTML=`<h2 class="banner">${s+1}. ${bi(en,vi)}</h2><div class="trail"><svg viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--road)" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/></svg></div>`;
+    const trail=sec.lastChild;
+    xs.forEach((x,i)=>{
+      const b=document.createElement('button'),chest=i==4,first=!s&&!i;
+      const key=`${s+1}-${i+1}`,rec=best[key],done=rec||(first&&oldDone);
+      b.className='node'+(chest?' chest':'')+(LESSONS[key]||(!s&&i==1&&(best['1-1']||oldDone))?' open':'');
+      b.style.left=x+'%';b.style.top=(60+i*120)+'px';
+      b.textContent=chest?'🎁':done?'✓':i+1;
+      if(rec){const t=document.createElement('span');t.className='got';t.textContent=`⭐ ${rec.stars}/${rec.max}`;b.appendChild(t)}
+      b.setAttribute('aria-label',`Chặng ${s+1}, ${chest?'rương ôn tập':'bài '+(i+1)}`);
+      b.onclick=()=>LESSONS[key]?start(key):toast(bi('Coming soon!',chest?'Rương ôn tập đang được chuẩn bị.':'Bài này đang được soạn.'));
+      trail.appendChild(b);
+    });
+    const went=best['1-1']||oldDone;
+    if(!s){const m=document.createElement('div');m.className='mun';m.innerHTML=cat;m.style.left=`calc(${went?74:50}% - 100px)`;m.style.top=went?'180px':'60px';trail.appendChild(m)}
+    $('map').appendChild(sec);
+  });
+}
+
+const ask=(icon,en,vi,opts,why,whyVi)=>({icon,en,vi,opts,why,whyVi}); // đáp án đúng đứng đầu
+const LIVE=['Living','Vật sống'],NOT=['Nonliving','Vật không sống'];
+const sort=(icon,en,vi,alive,why,whyVi)=>({...ask(icon,en,vi,alive?[LIVE,NOT]:[NOT,LIVE],why,whyVi),fixed:true});
+// hình vẽ dùng chung; mỗi hình vẽ quanh gốc (0,0)
+const at=(x,y,g,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${g}</g>`;
+const txt=(x,y,en,vi)=>`<g text-anchor="middle" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="4" fill="#1b2550"><text x="${x}" y="${y}" font-size="14">${en}</text><text x="${x}" y="${y+14}" font-size="12">${vi}</text></g>`;
+const arr=d=>`<path d="${d}" fill="none" stroke="#d62f4b" stroke-width="5" marker-end="url(#h)"/>`;
+const SUN='<circle r="22" fill="#ffc61a"/>';
+const GRASS='<path d="M-25 20L-18-18-8 12 0-25 9 12 19-16 25 20z" fill="#2c9a46"/>';
+const HOP='<ellipse rx="22" ry="9" fill="#8cc63f"/><circle cx="22" cy="-6" r="9" fill="#8cc63f"/><circle cx="25" cy="-8" r="3"/><path d="M-5 0l-14-20-6 35M8 6l6 12" fill="none" stroke="#4d7d1e" stroke-width="4"/>';
+const FROG='<ellipse rx="24" ry="18" fill="#27a85f"/><circle cx="-12" cy="-18" r="9" fill="#27a85f"/><circle cx="12" cy="-18" r="9" fill="#27a85f"/><circle cx="-12" cy="-19" r="4"/><circle cx="12" cy="-19" r="4"/><path d="M-10 3q10 8 20 0M-18 14l-12 8M18 14l12 8" fill="none" stroke="#135c33" stroke-width="4"/>';
+const SNAKE='<path d="M-30 16q12-20 24 0t24-4V-12" fill="none" stroke="#c98a1b" stroke-width="11" stroke-linecap="round"/><circle cx="21" cy="-16" r="10" fill="#c98a1b"/><circle cx="24" cy="-18" r="3"/>';
+const FISH='<path d="M-14 0q18-22 38 0q-20 22-38 0l-14-11v22z" fill="#ff8a1f"/><circle cx="13" cy="-3" r="3"/>';
+const PLANT='<path d="M0 30V-25" stroke="#1f7a3d" stroke-width="7"/><path d="M0 10q-40 2-40-28q40-4 40 28zM0-5q0-34 40-32q0 34-40 32z" fill="#2fae57"/>';
+const BUG='<rect x="-20" y="-10" width="40" height="20" rx="10" fill="#8457e8"/><path d="M20 0q14-12 18 4" fill="none" stroke="#8457e8" stroke-width="3"/>';
+const SOIL=y=>`<path d="M0 ${y}H300V200H0z" fill="#b98255"/>`;
+const learn=(en,vi,art,keys,warn)=>({en,vi,art,keys,warn});
+const steps=[
+ learn('An {ecosystem} is a {community} of living things interacting with one another and with nonliving things in a particular place.','Hệ sinh thái là quần xã sinh vật tương tác với nhau và với các yếu tố không sống ở một nơi nhất định.',
+  SOIL(150)+'<ellipse cx="190" cy="160" rx="90" ry="32" fill="#4aa8f0"/>'+at(40,35,SUN)+at(60,120,PLANT)+at(190,160,FISH)+at(185,100,FROG)+[[99,20,'Sun','Mặt Trời',0],[125,100,'Plant','Cây',1],[185,42,'Frog','Ếch',1],[132,163,'Fish','Cá',1],[250,140,'Water','Nước',0],[40,162,'Soil','Đất',0]].map(([x,y,en,vi,live])=>`<rect x="${x-27}" y="${y}" width="54" height="32" rx="${live?16:2}" fill="${live?'#c9f2c4':'#fff'}" stroke="${live?'#1c7c34':'#1b5fa8'}" stroke-width="2.5"/><g text-anchor="middle" fill="#17214a"><text x="${x}" y="${y+14}" font-size="12" font-weight="800">${en}</text><text x="${x}" y="${y+27}" font-size="11">${vi}</text></g>`).join('')+'<rect x="216" y="4" width="80" height="32" rx="16" fill="#c9f2c4" stroke="#1c7c34" stroke-width="2.5"/><rect x="216" y="40" width="80" height="32" rx="2" fill="#fff" stroke="#1b5fa8" stroke-width="2.5"/><g text-anchor="middle" font-size="11" font-weight="800" fill="#17214a"><text x="256" y="18">Living</text><text x="256" y="30">Sống</text><text x="256" y="54">Nonliving</text><text x="256" y="66">Không sống</text></g>',
+  {ecosystem:'hệ sinh thái: sinh vật và môi trường sống tác động lẫn nhau.',community:'quần xã: nhiều loài cùng sống ở một nơi.'}),
+ learn('{Biotic} factors, such as plants, animals and bacteria, are living. {Abiotic} factors, such as sunlight, water, air and soil, are not, but organisms depend on them to survive.','Yếu tố hữu sinh như thực vật, động vật, vi khuẩn là vật sống. Yếu tố vô sinh như ánh sáng, nước, không khí, đất là không sống, nhưng sinh vật cần chúng để tồn tại.',
+  'fac',
+  {Biotic:'hữu sinh: thuộc về vật sống.',Abiotic:'vô sinh: thuộc về vật không sống.'}),
+ learn('{Producers} use sunlight, water and carbon dioxide to make their own food through {photosynthesis}, and they release oxygen.','Sinh vật sản xuất dùng ánh sáng, nước và khí các-bô-níc để tự tạo thức ăn nhờ quang hợp, và thải ra khí ô-xi.',
+  SOIL(155)+at(40,35,SUN)+at(150,125,PLANT,1.5)+arr('M65 50L115 80')+arr('M40 120H105')+arr('M150 195V172')+arr('M190 70L240 40')+txt(45,75,'Sunlight','Ánh sáng')+txt(50,135,'Carbon dioxide','Khí các-bô-níc')+txt(220,175,'Water','Nước')+txt(250,60,'Oxygen','Khí ô-xi'),
+  {Producers:'sinh vật sản xuất: tự tạo thức ăn.',photosynthesis:'quang hợp: tạo thức ăn nhờ ánh sáng.'}),
+ learn('{Consumers} get energy by eating other organisms. They can be {herbivores}, {carnivores} or {omnivores}.','Sinh vật tiêu thụ lấy năng lượng bằng cách ăn sinh vật khác. Chúng có thể ăn thực vật, ăn thịt hoặc ăn tạp.',
+  at(50,80,HOP)+at(150,80,SNAKE)+'<circle cx="250" cy="80" r="28" fill="#f2c29b"/><circle cx="240" cy="75" r="4"/><circle cx="260" cy="75" r="4"/><path d="M238 90q12 10 24 0" fill="none" stroke="#7a3b20" stroke-width="3"/>'+txt(50,135,'Herbivore','Ăn thực vật')+txt(150,135,'Carnivore','Ăn thịt')+txt(250,135,'Omnivore','Ăn tạp')+txt(50,175,'eats grass','ăn cỏ')+txt(150,175,'eats frogs','ăn ếch')+txt(250,175,'people','con người'),
+  {Consumers:'sinh vật tiêu thụ: ăn sinh vật khác.',herbivores:'động vật ăn thực vật.',carnivores:'động vật ăn thịt.',omnivores:'sinh vật ăn cả thực vật và động vật.'}),
+ learn('{Decomposers}, such as many fungi and bacteria, break down dead matter and return {nutrients} to the soil.','Sinh vật phân giải, như nhiều loại nấm và vi khuẩn, phân hủy xác sinh vật và trả chất dinh dưỡng về đất.',
+  SOIL(130)+'<rect x="80" y="100" width="180" height="36" rx="18" fill="#7a4a25"/><path d="M60 125V80" stroke="#fff3dc" stroke-width="16"/><path d="M25 85q35-60 70 0z" fill="#d9534f"/>'+at(225,160,BUG)+arr('M150 138V175')+txt(60,25,'Fungi','Nấm')+txt(180,80,'Dead wood','Gỗ mục')+txt(110,170,'Nutrients','Dinh dưỡng')+txt(235,180,'Bacteria','Vi khuẩn'),
+  {Decomposers:'sinh vật phân giải: phân hủy xác và chất thải.',nutrients:'chất dinh dưỡng: chất giúp sinh vật lớn lên.'},true),
+ learn('A {food chain} shows how {energy} moves: grass → grasshopper → frog → snake. The arrows point to the organism receiving energy.','Chuỗi thức ăn cho thấy năng lượng truyền đi: cỏ → châu chấu → ếch → rắn. Mũi tên chỉ vào sinh vật nhận năng lượng.',
+  'lake',
+  {'food chain':'chuỗi thức ăn: thứ tự sinh vật này làm thức ăn cho sinh vật khác.',energy:'năng lượng: thứ sinh vật cần để sống và lớn lên.'}),
+ learn('A change in one part can {affect} others. If frogs {disappear}, grasshoppers may increase and snakes may have less food.','Một phần thay đổi có thể ảnh hưởng đến phần khác. Nếu ếch biến mất, châu chấu có thể tăng lên và rắn có thể thiếu thức ăn.',
+  at(150,70,FROG)+'<path d="M115 35l70 70M185 35l-70 70" stroke="#d62f4b" stroke-width="7"/>'+at(45,55,HOP)+at(55,95,HOP)+at(35,130,HOP)+at(250,95,SNAKE)+txt(150,135,'No frogs','Không còn ếch')+txt(55,170,'More ↑','Tăng lên')+txt(245,155,'Less food ↓','Ít thức ăn'),
+  {affect:'ảnh hưởng: làm cho thứ khác thay đổi.',disappear:'biến mất: không còn nữa.'}),
+ sort('🍄','A mushroom is…','Cây nấm là…',true,'It grows and makes new mushrooms.','Nấm lớn lên và sinh sản.'),
+ sort('🪨','A rock is…','Hòn đá là…',false,'It does not grow or need food.','Đá không lớn lên, không cần thức ăn.'),
+ ask('🌱','Where does a green plant get its food?','Cây xanh lấy thức ăn từ đâu?',[['It makes its own food using sunlight','Tự tạo thức ăn nhờ ánh sáng'],['It eats soil','Ăn đất'],['Animals feed it','Động vật cho ăn']],'Plants use light, water and carbon dioxide.','Cây dùng ánh sáng, nước và khí các-bô-níc.'),
+ ask('🐟','A pond dries up. What happens to the fish?','Ao bị cạn. Cá sẽ ra sao?',[['They struggle to survive','Cá khó sống sót'],['Nothing changes','Không có gì thay đổi'],['They grow faster','Cá lớn nhanh hơn']],'Fish need water to live and breathe.','Cá cần nước để sống và thở.'),
+ {...ask('🪱','What would most likely happen to soil and plants if there were no earthworms or bacteria?','Điều gì dễ xảy ra với đất và cây nếu không còn giun và vi khuẩn?',[
+  ['Dead matter would break down much more slowly, so plants would get fewer nutrients.','Xác sinh vật phân hủy chậm hơn nhiều, nên cây nhận được ít chất dinh dưỡng hơn.'],
+  ['Plants would grow faster because nothing lives in the soil.','Cây lớn nhanh hơn vì không có gì sống trong đất.'],
+  ['Dead leaves would disappear immediately.','Lá chết biến mất ngay lập tức.'],
+  ['Nothing would change because soil is only made of rocks.','Không có gì thay đổi vì đất chỉ gồm đá.']],
+  'Bacteria help break down dead matter and return nutrients to the soil. Earthworms eat rotting leaves and dig tunnels that let air in and help water soak in.',
+  'Vi khuẩn giúp phân hủy xác sinh vật và trả chất dinh dưỡng về đất. Giun ăn lá mục và đào đường làm đất thoáng khí, nước dễ thấm.'),letters:true}
+];
+const LESSONS={'1-1':{no:1,en:'What is an ecosystem?',vi:'Hệ sinh thái là gì?',steps}};
+let n,cur,id,got,firstTry,review;
+const quizCount=l=>l.steps.filter(x=>x.opts).length;
+function start(key){id=key;cur=LESSONS[key];n=0;got=0;firstTry=0;review=[];$('toast').hidden=true;$('home').hidden=true;$('lesson').hidden=false;show()}
+// Sơ đồ chuỗi thức ăn bên hồ
+const lg=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const P=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const shade=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="7" fill="#000" opacity=".25"/>`;
+const tag=(x,y,en,vi)=>`<rect x="${x-52}" y="${y}" width="104" height="38" rx="9" fill="#fff" stroke="#27345f" stroke-width="1.5"/><g text-anchor="middle" fill="#17214a"><text x="${x}" y="${y+16}" font-size="14" font-weight="800">${en}</text><text x="${x}" y="${y+32}" font-size="13">${vi}</text></g>`;
+const blades=[-34,-25,-17,-9,0,8,17,26,34].map((x,i)=>P(`M${x/2} 30Q${x*.6} ${-8-i%3*8} ${x*1.2} ${-22-i%4*8}Q${x*.8} ${-2} ${x/2+7} 30z`,'url(#leaf)','#245c24',.7)).join('');
+const hopper=shade(0,28,40)
+ +P('M-8 6L-22 17-27 27M10 6L16 18 12 27M22 3L34 14 40 26','none','#42621c',2.5)
+ +P('M-42 4Q-20-14 12-8L18 6Q-15 17-42 4z','url(#hop)','#35521a',1)
+ +P('M-32-2l3 12M-21-6l3 17M-10-8l2 19','none','#35521a',1)
+ +P('M-36 0Q-8-18 20-9Q-6-2-36 0z','#a89a52','#5d5424',1)
+ +P('M10-9Q24-15 29-6L27 7 13 7z','#78a52f','#35521a',1)
+ +P('M27-10Q40-10 39 4L32 12 26 6z','url(#hop)','#35521a',1)
+ +'<ellipse cx="33" cy="-3" rx="3.5" ry="5" fill="#3b2412"/>'
+ +P('M32-10Q36-28 20-34M36-9Q48-26 46-35','none','#35521a',1.3)
+ +P('M-6 2L-29-22-20-24 5-3z','#8dbb3a','#35521a',1.2)
+ +P('M-27-22L-37 25-27 28M4 6L-4 20 3 27M18 6L27 17 25 27','none','#547d22',3);
+const frog=shade(0,29,42)
+ +P('M-32-8Q-24-24-6-20Q22-17 33 8Q30 22 8 20Q-20 18-34 2z','url(#frg)','#1d4d25',1.2)
+ +P('M-33 1Q-14 8 4 20Q-18 20-30 8z','#e8e3b0')
+ +P('M-40-5Q-22 1-12-4','none','#16371c',1.5)
+ +P('M-32-8Q-40-8-41-4L-32 1z','#4f9a3c')
+ +'<circle cx="-22" cy="-17" r="8" fill="#5da443" stroke="#1d4d25"/><circle cx="-23" cy="-18" r="5" fill="#d9a520"/><ellipse cx="-23" cy="-18" rx="4" ry="1.8" fill="#111"/><circle cx="-8" cy="-7" r="5" fill="#7c6a2c"/>'
+ +P('M-16 12L-22 23-33 27M-22 23l-6 7M-22 23l1 8','none','#3f8434',5)
+ +P('M30 8Q10-9-3 6Q-4 17 13 16L31 22Q40 17 30 8z','url(#frg)','#1d4d25',1.5)
+ +P('M31 22L4 24M4 24l-13 1M4 24l-11 6M4 24l-3 8','none','#3f8434',4)
+ +'<g fill="#24592a"><circle cx="6" cy="-9" r="3"/><circle cx="19" cy="-2" r="4"/><circle cx="15" cy="7" r="2.5"/></g>';
+const body='M44 18C30 34-38 34-40 16S28 12 24 0S-18 2-14-14S4-30 20-24';
+const snake=shade(0,32,48)+P(body,'none','#4a3512',15)+P(body,'none','#b58a32',12)+P(body,'none','url(#scale)',12)
+ +P('M14-30Q30-36 42-25Q32-14 16-19z','#a67c2a','#4a3512',1.5)
+ +'<circle cx="29" cy="-27" r="3" fill="#f2c230"/><ellipse cx="29" cy="-27" rx="1" ry="2.6" fill="#111"/>'
+ +P('M42-24l9 2 5-4M51-22l5 3','none','#c8283c',1.5);
+const decay=shade(0,32,55)
+ +P('M-52 24Q-30-2 4 22Q-24 40-52 24z','#a86a2a','#5c3410',1)+P('M-52 24L4 22M-36 23l8-9M-20 23l9-8','none','#5c3410',1)
+ +P('M-24 20Q-21 2-24-8M-6 22V6','none','#eadfc4',6)
+ +P('M-44-6Q-26-34-6-6z','url(#cap)','#5a2c14',1)+P('M-18 7Q-6-12 8 7z','url(#cap)','#5a2c14',1)
+ +'<circle cx="32" cy="4" r="23" fill="#e9f6ff" stroke="#8fa0b4" stroke-width="4"/><g fill="#7551b8" stroke="#3d2570"><rect x="17" y="-8" width="19" height="8" rx="4" transform="rotate(25 26 -4)"/><rect x="30" y="8" width="18" height="8" rx="4" transform="rotate(-30 39 12)"/><circle cx="24" cy="13" r="4"/><circle cx="44" cy="-3" r="4"/></g>';
+const sun='<circle r="38" fill="url(#glow)"/><circle r="21" fill="#ffd02e"/>';
+const NODES=[ // x, y, hình, y nhãn, tên, vai trò
+ [62,52,sun,92,'Sun','Mặt Trời','The Sun is the source of energy. It is not a living thing.','Mặt Trời là nguồn năng lượng, không phải sinh vật.'],
+ [80,230,blades,268,'Grass','Cỏ','Producer: it makes food by photosynthesis.','Sinh vật sản xuất: tạo thức ăn nhờ quang hợp.'],
+ [276,232,hopper,268,'Grasshopper','Châu chấu','Primary consumer: a herbivore that eats grass.','Sinh vật tiêu thụ bậc 1: ăn cỏ.'],
+ [276,388,frog,428,'Frog','Ếch','Secondary consumer: it eats insects.','Sinh vật tiêu thụ bậc 2: ăn côn trùng.'],
+ [82,388,snake,428,'Snake','Rắn','Tertiary consumer: it eats frogs.','Sinh vật tiêu thụ bậc 3: ăn ếch.'],
+ [180,548,decay,588,'Decomposers','VSV phân hủy','Fungi and bacteria break down dead matter.','Nấm và vi khuẩn phân hủy xác sinh vật.']];
+const FLOW=['M62 134L74 186','M130 232H220','M276 312V350','M226 388H140',
+ 'M30 288C2 330 2 520 112 548','M330 288C358 330 358 520 248 548','M88 470L124 512','M270 470L236 512',
+ 'M178 506C186 420 186 330 128 304'];
+const STORY=[ // nút sáng, mũi tên, câu giải thích
+ [[0,1],[0],'Grass captures energy from sunlight.','Cỏ nhận năng lượng từ ánh sáng Mặt Trời.'],
+ [[1,2],[1],'The grasshopper eats grass and gets energy.','Châu chấu ăn cỏ và nhận năng lượng.'],
+ [[2,3],[2],'Energy passes to the frog when it eats the grasshopper.','Ếch ăn châu chấu và nhận năng lượng.'],
+ [[3,4],[3],'The snake eats the frog and gets energy.','Rắn ăn ếch và nhận năng lượng.'],
+ [[1,2,3,4,5],[4,5,6,7],'When any of these living things die, decomposers get energy from their remains.','Khi bất kỳ sinh vật nào chết, sinh vật phân hủy lấy năng lượng từ xác của nó.'],
+ [[5,1],[8],'Decomposers return nutrients to the soil, and grass uses them.','Sinh vật phân hủy trả chất dinh dưỡng về đất, cỏ hấp thụ để lớn lên.']];
+const lake=()=>`<svg id="lake" class="art" viewBox="0 0 360 632" aria-label="Chuỗi thức ăn bên hồ"><defs>${lg('sky','#5fb2ee','#e4f5ff')}${lg('far','#8fa6cc','#c3d3e6')}${lg('wat','#6fc3d6','#1d6f93')}${lg('land','#8fbd4c','#4f7d2c')}${lg('soil','#8a5a34','#4a2c18')}${lg('leaf','#a6d955','#2f7a2c')}${lg('hop','#bada55','#5d8a24')}${lg('frg','#82c25a','#2f7332')}${lg('cap','#e08a4a','#8c3f1c')}<radialGradient id="glow"><stop offset=".4" stop-color="#ffe780"/><stop offset="1" stop-color="#ffe780" stop-opacity="0"/></radialGradient><pattern id="scale" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0Q3 6 6 0M-3 3Q0 9 3 3M3 3Q6 9 9 3" fill="none" stroke="#5a3f10" stroke-width=".9"/></pattern>${['e8590c','6b3410'].map((c,i)=>`<marker id="m${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10z" fill="#${c}"/></marker>`).join('')}</defs>
+<rect width="360" height="632" fill="url(#sky)"/>${P('M0 175L70 95 125 150 215 70 300 150 360 110V220H0z','url(#far)')}${P('M194 89L215 70 237 90 224 86 214 94 206 85z','#fff')}${P('M0 180Q80 130 170 175T360 165V230H0z','#5f8f68')}
+<rect y="195" width="360" height="175" fill="url(#wat)"/>${P('M150 205h60M170 290h45M130 340h80M240 200h50','none','#d8f6ff',2)}
+${P('M0 255Q90 230 150 275Q120 330 200 355Q290 325 360 350V500H0z','url(#land)')}<ellipse cx="276" cy="252" rx="70" ry="24" fill="#78a844"/>${P('M0 470Q90 452 180 468T360 462V632H0z','url(#soil)')}
+${FLOW.map((d,i)=>`<path class="flow" d="${d}" fill="none" stroke="${i==8?'#6b3410':'#e8590c'}" stroke-width="5" ${i>3&&i<8?'stroke-dasharray="9 7"':''} marker-end="url(#m${i==8?1:0})"/>`).join('')}
+${NODES.map(([x,y,art,ty,en,vi],i)=>`<g class="node-s" data-i="${i}" tabindex="0" role="button" aria-label="${vi}"><g transform="translate(${x} ${y})">${art}</g>${tag(x,ty,en,vi)}</g>`).join('')}
+<circle class="dot-e" r="0"/><circle class="dot-e" r="0"/><circle class="dot-e" r="0"/><circle class="dot-e" r="0"/></svg>
+<p style="font-size:.95rem">${bi('Orange: energy (dashed: from dead remains). Brown: nutrients.','Cam: năng lượng (nét đứt: từ xác). Nâu: chất dinh dưỡng.')}</p>
+<button class="btn go" id="play">▶ Xem chuỗi hoạt động</button><p class="mean" id="info" role="status">👆 Bấm vào từng hình để xem vai trò</p>`;
+let raf=0;
+function stopLake(){
+  cancelAnimationFrame(raf);raf=0;
+  const svg=$('lake');if(!svg)return;
+  svg.querySelectorAll('.node-s,.flow').forEach(e=>e.style.opacity=1);
+  svg.querySelectorAll('.dot-e').forEach(e=>e.setAttribute('r',0));
+  $('play').textContent='▶ Xem chuỗi hoạt động';$('info').classList.remove('live');
+}
+function initLake(){
+  const svg=$('lake'),nodes=[...svg.querySelectorAll('.node-s')],flows=[...svg.querySelectorAll('.flow')],dots=[...svg.querySelectorAll('.dot-e')];
+  nodes.forEach((g,i)=>{
+    g.onclick=()=>{stopLake();const d=NODES[i];$('info').innerHTML=bi(d[6],d[7]);nodes.forEach(o=>o.style.opacity=o==g?1:.45)};
+    g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();g.onclick()}};
+  });
+  $('play').onclick=()=>{
+    if(raf)return stopLake();
+    $('play').textContent='■ Dừng';$('info').classList.add('live');
+    let t0,last=-1;
+    const tick=t=>{
+      t0??=t;
+      const k=Math.floor((t-t0)/5000);
+      if(k>=STORY.length)return stopLake();
+      const [on,fl,en,vi]=STORY[k];
+      if(k!=last){
+        last=k;
+        nodes.forEach((e,i)=>e.style.opacity=on.includes(i)?1:.35);
+        flows.forEach((e,i)=>e.style.opacity=fl.includes(i)?1:.2);
+        $('info').innerHTML=`<b>${k+1}/${STORY.length}</b> ${bi(en,vi)}`;
+      }
+      dots.forEach((c,j)=>{
+        const f=flows[fl[j]];
+        if(!f)return c.setAttribute('r',0);
+        const p=f.getPointAtLength(f.getTotalLength()*((t-t0)%1600/1600));
+        c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',8);
+        c.style.cssText=`fill:${k==5?'#d9a066':'#fff36b'};stroke:#7a2e00;stroke-width:2`;
+      });
+      raf=requestAnimationFrame(tick);
+    };
+    raf=requestAnimationFrame(tick);
+    svg.scrollIntoView({block:'start'});
+  };
+}
+// Thẻ hữu sinh / vô sinh: mỗi yếu tố một ô riêng
+function factors(){
+  const tile=([art,en,vi])=>`<figure><svg viewBox="-45 -40 90 80" aria-hidden="true">${art}</svg><figcaption>${bi('<b>'+en+'</b>',vi)}</figcaption></figure>`;
+  const germ='<circle r="36" fill="#eef7ff" stroke="#71839c" stroke-width="4"/>'+[[-9,-14,25],[9,3,-35],[-10,15,10]].map(([x,y,a])=>`<rect x="${x-13}" y="${y-6}" width="26" height="12" rx="6" fill="#8457e8" stroke="#43237e" stroke-width="2" transform="rotate(${a} ${x} ${y})"/>`).join('');
+  const rays='<path d="M0-38v10M0 28v10M-38 0h10M28 0h10M-27-27l7 7M20 20l7 7M27-27l-7 7M-20 20l-7 7" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>';
+  const drop='<path d="M0-36Q26 0 26 12A26 24 0 01-26 12Q-26 0 0-36z" fill="#2b95f0" stroke="#145a9c" stroke-width="2"/><path d="M-15 12q1 13 13 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  const leaf=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-11 0Q0-11 11 0Q0 11-11 0z" fill="#3fa34d" stroke="#1d5e28"/><path d="M-15 0H8" stroke="#1d5e28" stroke-width="1.5"/></g>`;
+  const wind='<path d="M-42-18H8c16 0 14-20 1-16M-42 2H26c20 0 17 24 2 18M-34 21H-2c12 0 11 15 1 13" fill="none" stroke="#4d9fd0" stroke-width="4" stroke-linecap="round"/>'+leaf(31,-17,-30)+leaf(-12,-7,25)+leaf(9,13,-15);
+  const soil='<path d="M-42-12Q-20-30 0-18T42-14V34H-42z" fill="#8a5a34"/><path d="M-42 8Q0-2 42 10V34H-42z" fill="#5d371d"/><g fill="#d0b08a"><circle cx="-22" cy="-3" r="4"/><circle cx="14" cy="-7" r="3"/><circle cx="25" cy="21" r="6"/><circle cx="-12" cy="22" r="3"/></g>';
+  const box=(cls,title,vi,list)=>`<section class="${cls}"><h3>${title}<small>${vi}</small></h3><div>${list.map(tile).join('')}</div></section>`;
+  return `<div class="fac">${box('bio','Biotic','Hữu sinh (sống)',[[PLANT,'Plant','Thực vật'],[FROG,'Animal','Động vật'],[germ,'Bacteria (enlarged)','Vi khuẩn (phóng to)']])}${box('abio','Abiotic','Vô sinh (không sống)',[[rays+SUN,'Sunlight','Ánh sáng'],[drop,'Water','Nước'],[wind,'Air','Không khí'],[soil,'Soil','Đất']])}</div>`;
+}
+const hush=()=>{stopLake();if(window.speechSynthesis)speechSynthesis.cancel()};
+function speak(t){
+  const fail=()=>toast(bi('Sound is not available.','Máy chưa phát được âm thanh.'));
+  if(!window.speechSynthesis)return fail();
+  hush();
+  const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;
+  u.onerror=e=>{if(e.error!='canceled'&&e.error!='interrupted')fail()};
+  speechSynthesis.speak(u);
+}
+function home(){hush();$('lesson').hidden=true;$('home').hidden=false;drawMap();scrollTo(0,0)}
+function fly(from,win){
+  const c=$('count'),done=()=>c.textContent='⭐ '+got;
+  if(!from.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return done();
+  const a=from.getBoundingClientRect(),z=c.getBoundingClientRect();
+  for(let k=0;k<win;k++){
+    const st=document.createElement('span');st.textContent='⭐';st.className='fly';document.body.appendChild(st);
+    st.animate([{left:a.left+a.width/2+'px',top:a.top+'px'},{left:z.left+'px',top:z.top+'px'}],{duration:800,delay:k*180,easing:'ease-in-out',fill:'both'}).onfinish=()=>{st.remove();if(k==win-1)done()};
+  }
+}
+function show(){
+  const L=$('lesson'),steps=cur.steps,s=steps[n];
+  scrollTo(0,0);hush();
+  if(!s){
+    const total=quizCount(cur),max=total*2,mark=Math.round(firstTry/total*100)/10,old=best[id];
+    best[id]={max,stars:Math.max(got,old?old.stars:0),mark:Math.max(mark,old?old.mark:0)};
+    try{localStorage.setItem('mun4-best',JSON.stringify(best))}catch(e){}
+    L.innerHTML=`<div class="panel"><div style="width:90px;margin:auto">${cat}</div><h2>${bi('Lesson complete!',`Em đã học xong bài ${cur.no}!`)}</h2>
+<p>${bi('Correct on the first try','Số câu đúng ngay lần đầu')}<b class="num">${firstTry}/${total}</b></p><p>${bi('Score','Điểm')}<b class="num">${String(mark).replace('.',',')}/10</b></p><p>${bi('Stars','Số sao')}<b class="num">⭐ ${got}/${max}</b></p><p>${bi(`Best: ${best[id].stars}/${max} stars`,`Cao nhất: ${best[id].stars}/${max} sao`)}</p></div>
+<div class="panel">${review.length?`<h2>${bi('Review these','Câu cần ôn')}</h2>${review.map(q=>`<div class="rev"><p>${bi(q.en,q.vi)}</p><p class="ans">✔ ${bi(...q.opts[0])}</p></div>`).join('')}`:`<p>${bi('All correct the first time!','Em đúng hết ngay lần đầu!')}</p>`}</div>
+<button class="btn go" id="again">↻ ${bi('Try again','Làm lại')}</button><button class="btn" id="back">${bi('Back to the map','Về bản đồ')}</button>`;
+    $('again').onclick=()=>start(id);$('back').onclick=home;return;
+  }
+  L.innerHTML=`<div class="top"><button class="btn back" id="quit">✕ Về bản đồ</button><h2>${bi(`Lesson ${cur.no}: ${cur.en}`,`Bài ${cur.no}: ${cur.vi}`)}</h2><span id="count" aria-label="Số sao">⭐ ${got}</span><progress max="${steps.length}" value="${n}" aria-label="Tiến độ"></progress></div><div class="cols"><div class="panel vis">${s.art=='fac'?`<h2>${bi('Learn','Cùng học')}</h2>${factors()}`:s.art=='lake'?`<h2>${bi('A lakeside food chain','Chuỗi thức ăn bên hồ')}</h2>${lake()}`:s.art?`<h2>${bi('Learn','Cùng học')}</h2><svg class="art" viewBox="0 0 300 200" role="img" aria-label="${s.vi}"><defs><marker id="h" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5 0 10z" fill="#d62f4b"/></marker></defs><rect width="300" height="200" fill="#dcf3ff"/>${s.art}</svg>`:`<div style="width:80px;margin:auto">${cat}</div><div class="big">${s.icon}</div>`}</div><div class="side"><div class="panel"><p class="say-text">${bi(s.en.replace(/\{(.*?)\}/g,'<button class="key">$1</button>'),s.vi)}</p>${s.art?'<p class="mean" id="mean" role="status">👆 Bấm từ in đậm để xem nghĩa</p>':''}${s.art?'<button class="btn" id="say">🔊 Nghe tiếng Anh</button>':''}${s.warn?`<p class="warn">⚠️ ${bi('Never pick or eat wild mushrooms on your own.','Em không tự hái hay ăn nấm dại.')}</p>`:''}</div><div id="opts"></div><p class="panel" id="why" role="status" hidden></p><button class="btn go" id="next" ${s.opts?'hidden':''}>${bi('Next','Tiếp theo')}</button></div></div>`;
+  $('quit').onclick=home;
+  if(s.art=='lake'){$('lesson').querySelector('.side').prepend($('play'),$('info'));initLake()}
+  if(s.art)$('say').onclick=()=>speak(s.en.replace(/[{}]/g,'').replace(/→/g,', then')+(s.warn?' Never pick or eat wild mushrooms on your own.':''));
+  $('lesson').querySelectorAll('.key').forEach(k=>k.onclick=()=>$('mean').innerHTML=`<b>${k.textContent}</b>: ${s.keys[k.textContent]}`);
+  $('next').onclick=()=>{n++;show()};
+  if(!s.opts)return;
+  let missed=false;
+  const list=s.opts.map((o,i)=>[o,i]);
+  if(!s.letters)list.sort(s.fixed?(a,b)=>a[0][0].localeCompare(b[0][0]):()=>Math.random()-.5);
+  list.forEach(([[en,vi],i],pos)=>{
+    const b=document.createElement('button');
+    b.className='btn';b.innerHTML=bi((s.letters?'ABCD'[pos]+'. ':'')+en,vi);
+    b.onclick=()=>{
+      const w=$('why');w.hidden=false;
+      if(i){if(!missed)review.push(s);missed=true;b.classList.add('no');b.disabled=true;w.innerHTML='🐈‍⬛ '+bi('Mun says: Good try! Have another go.','Mun: Cố lên, em thử lại nhé!');return}
+      const win=missed?1:2;got+=win;if(!missed)firstTry++;fly(b,win);
+      b.classList.add('yes');
+      $('opts').querySelectorAll('button').forEach(x=>x.disabled=true);
+      w.innerHTML=bi('Correct! '+s.why,'Đúng rồi! '+s.whyVi);
+      $('next').hidden=false;
+    };
+    $('opts').appendChild(b);
+  });
+}
+drawMap();
+</script>
+</body>
+</html>
